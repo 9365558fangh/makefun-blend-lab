@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blend Lab — the portmanteau game</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14213d; color: #f8f7f4; font-family: Georgia, 'Times New Roman', serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 18px 22px 30px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid #fca311; padding-bottom: 10px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: 1px; }
+  h1 span { color: #fca311; }
+  .hud { font-size: 17px; font-family: Verdana, sans-serif; }
+  .hud b { color: #fca311; }
+  .screen { display: none; }
+  #screen-title, #screen-play, #screen-end { display: block; }
+  h2 { font-size: 26px; margin: 18px 0 8px; }
+  p { font-size: 18px; line-height: 1.5; margin: 8px 0; }
+  .tagline { font-style: italic; color: #e5e5e5; }
+  .howto { background: #1d3557; border: 2px solid #fca311; border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  .howto h3 { margin: 0 0 8px; font-size: 20px; color: #fca311; }
+  .howto li { font-size: 17px; line-height: 1.55; margin: 5px 0; }
+  .example { font-size: 20px; background: #0f1c33; border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .example b { color: #fca311; }
+  button { font-family: Verdana, sans-serif; font-size: 18px; font-weight: bold; color: #14213d; background: #fca311; border: none; border-radius: 8px; padding: 12px 22px; cursor: pointer; margin: 6px 8px 6px 0; }
+  button:disabled { background: #6c757d; color: #ddd; cursor: default; }
+  button.secondary { background: #e5e5e5; }
+  .big { font-size: 22px; padding: 14px 30px; }
+  .ingredients { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; flex-wrap: wrap; }
+  .tile { background: #fca311; color: #14213d; font-family: Verdana, sans-serif; font-weight: bold; font-size: 26px; letter-spacing: 2px; border-radius: 10px; padding: 14px 20px; }
+  .plus { font-size: 30px; font-weight: bold; color: #fca311; }
+  .hint { font-size: 21px; font-style: italic; margin: 10px 0; }
+  .mask { font-size: 19px; letter-spacing: 3px; color: #e5e5e5; margin: 6px 0 14px; font-family: Verdana, sans-serif; }
+  .answer-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #guess-input { font-size: 24px; padding: 12px 14px; border-radius: 8px; border: 3px solid #fca311; background: #fff; color: #14213d; width: 300px; font-family: Verdana, sans-serif; }
+  .feedback { border-radius: 10px; padding: 14px 16px; margin: 16px 0; font-size: 18px; line-height: 1.5; background: #1d3557; min-height: 58px; }
+  .feedback.exact { background: #1b6b3a; }
+  .feedback.blend { background: #7a5c00; }
+  .feedback.near, .feedback.miss, .feedback.skip { background: #6b1d1d; }
+  .feedback .verdict { font-weight: bold; font-size: 20px; }
+  .feedback .stars { color: #fca311; font-size: 22px; }
+  .feedback .fact { font-style: italic; color: #e5e5e5; margin-top: 6px; }
+  .controls-note { font-size: 15px; color: #c9c9c9; font-family: Verdana, sans-serif; }
+  .end-card { background: #1d3557; border: 2px solid #fca311; border-radius: 10px; padding: 18px 22px; margin: 16px 0; text-align: center; }
+  .end-card .big-score { font-size: 52px; color: #fca311; font-weight: bold; }
+  .end-card .rank { font-size: 26px; font-weight: bold; }
+  .end-card p { font-size: 19px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BLEND <span>LAB</span></h1>
+    <div class="hud">Score <b id="hud-score">0</b> &nbsp;·&nbsp; <span id="hud-streak">streak —</span> &nbsp;·&nbsp; <span id="hud-progress"></span></div>
+  </header>
+
+  <section class="screen" id="screen-title">
+    <h2>Fuse two words into one.</h2>
+    <p class="tagline">A portmanteau is a word made by blending two words: smoke + fog = <b>smog</b>. Your job is to invent the blend.</p>
+    <div class="howto">
+      <h3>How to play</h3>
+      <ul>
+        <li><b>Blend it:</b> two (sometimes three) ingredient words appear. Type the word they fuse into and press <b>Blend it!</b> or <b>Enter</b>.</li>
+        <li><b>Exact is best:</b> the classic blend earns ★★★ and 100 points. A fresh blend of your own that really works still earns ★★ and 60 points — inventing counts.</li>
+        <li><b>Streaks pay:</b> every blend in a row adds +10 points. A miss or a skip breaks the streak.</li>
+        <li><b>Stuck?</b> Hint reveals one letter (−15 pts, twice per puzzle). Skip moves on for 0 points.</li>
+        <li><b>8 puzzles</b> per game, ending with a three-bird finale. No timer — think it through.</li>
+      </ul>
+    </div>
+    <div class="example">breakfast + lunch = <b>BRUNCH</b> &nbsp;·&nbsp; motor + hotel = <b>MOTEL</b> &nbsp;·&nbsp; chuckle + snort = <b>CHORTLE</b></div>
+    <p class="controls-note">Controls: type your answer, Enter to blend, H for a hint, S to skip. Mouse works for every button too.</p>
+    <button class="big" id="btn-start">▶ Start blending</button>
+  </section>
+
+  <section class="screen" id="screen-play">
+    <div class="ingredients" id="ingredients"></div>
+    <p class="hint" id="puzzle-hint"></p>
+    <p class="mask" id="answer-mask"></p>
+    <div class="answer-row">
+      <input id="guess-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your blend…" maxlength="24">
+      <button id="btn-blend">Blend it!</button>
+      <button class="secondary" id="btn-hint">Hint −15</button>
+      <button class="secondary" id="btn-skip">Skip</button>
+    </div>
+    <div class="feedback idle" id="feedback"></div>
+    <button class="big" id="btn-next" style="display:none">Next puzzle →</button>
+    <p class="controls-note">Enter blends · H hints · S skips</p>
+  </section>
+
+  <section class="screen" id="screen-end">
+    <h2>Lab results are in.</h2>
+    <div class="end-card">
+      <div class="big-score" id="end-score">0</div>
+      <div class="rank" id="end-rank">Blend Master</div>
+      <p id="end-stars">0 / 24 ★</p>
+      <p><span id="end-streak">Best streak: 0</span> &nbsp;·&nbsp; <span id="end-exact">Exact blends: 0 / 8</span></p>
+    </div>
+    <button class="big" id="btn-again">↻ Play again</button>
+  </section>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
